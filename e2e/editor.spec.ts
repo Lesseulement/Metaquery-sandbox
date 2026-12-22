@@ -20,7 +20,9 @@ test('подсказка Monaco и очистка ошибки после исп
   const marker = page.locator('.squiggly-error');
   await expect(marker).toBeVisible();
   await page.locator('.view-lines').getByText('wher', { exact: true }).hover();
-  await expect(page.getByRole('tooltip').filter({ hasText: 'Ожидалось ключевое слово where.' })).toBeVisible();
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: 'Ожидалось ключевое слово where.' }),
+  ).toBeVisible();
   const input = page.getByLabel('Редактор запроса MetaQuery');
   await input.press('Control+Home');
   await input.press('ArrowDown');

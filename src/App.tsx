@@ -2,6 +2,10 @@ import { metaQueryPlugin } from './portal';
 import { initialQuery, useQueryStore } from './store/queryStore';
 import { countQuery, invalidQuery } from './mocks/examples';
 
+const countStudents = `for $s in elements("Student")
+return { total: count($s) }`;
+const unknownVariable = initialQuery.replace('$s.Course', '$c.Course');
+
 export default function App({ demo }: { demo: boolean }) {
   const setQuery = useQueryStore((state) => state.setQuery);
   return (
@@ -12,19 +16,21 @@ export default function App({ demo }: { demo: boolean }) {
             M
           </span>
           MetaQuery
-          {demo && <span className="demo-label">Деморежим</span>}
+          <span className="demo-label">{demo ? 'Заглушка MSW' : 'API YADRO'}</span>
         </div>
       </header>
       <main className="container">
         <h1>Песочница запросов</h1>
-        {demo && (
-          <div className="examples" role="group" aria-label="Демонстрационные запросы">
-            <span>Примеры MSW</span>
-            <button onClick={() => setQuery(initialQuery)}>Студенты 2-го курса</button>
-            <button onClick={() => setQuery(countQuery)}>Количество студентов</button>
-            <button onClick={() => setQuery(invalidQuery)}>Запрос с ошибкой</button>
-          </div>
-        )}
+        <div className="examples" role="group" aria-label="Примеры запросов">
+          <span>Примеры</span>
+          <button onClick={() => setQuery(initialQuery)}>Студенты 2-го курса</button>
+          <button onClick={() => setQuery(demo ? countQuery : countStudents)}>
+            Количество студентов
+          </button>
+          <button onClick={() => setQuery(demo ? invalidQuery : unknownVariable)}>
+            Запрос с ошибкой
+          </button>
+        </div>
         <metaQueryPlugin.Component />
       </main>
     </>

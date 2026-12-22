@@ -13,18 +13,24 @@ function Output({ data, error, isPending }: ResultProps) {
       <div className="empty-result">{isPending ? 'Выполняем запрос…' : 'Результатов пока нет'}</div>
     );
   }
-  if (data.errors.length) {
-    return (
-      <ul role="alert">
-        {data.errors.map(({ line, column, message }, index) => (
-          <li key={index}>
-            Строка {line}, столбец {column}. {message}
-          </li>
-        ))}
-      </ul>
-    );
-  }
-  return <pre>{JSON.stringify(data.result, null, 2)}</pre>;
+  return (
+    <>
+      {data.errors.length > 0 && (
+        <ul role="alert">
+          {data.errors.map(({ line, column, message, severity }, index) => (
+            <li key={index}>
+              {severity === 'warning' && 'Предупреждение. '}
+              {line && column && `Строка ${line}, столбец ${column}. `}
+              {message}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!data.errors.some((item) => item.severity !== 'warning') && (
+        <pre>{JSON.stringify(data.result, null, 2)}</pre>
+      )}
+    </>
+  );
 }
 
 export function ResultPanel(props: ResultProps) {

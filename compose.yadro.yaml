@@ -1,0 +1,37 @@
+name: metaquery-yadro
+services:
+  backend:
+    build:
+      context: "${YADRO_SOURCE:-https://github.com/Senseiasf/Metagraph_DBMS.git#018b9c7aa2f2452dd0993159cf355f80efa33a9b}"
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+        WORKDIR /source
+        COPY global.json Directory.Build.props Directory.Packages.props ./
+        COPY src/ ./src/
+        RUN dotnet publish src/MetaQuery.Api/MetaQuery.Api.fsproj -c Release -o /publish
+        FROM mcr.microsoft.com/dotnet/aspnet:10.0
+        WORKDIR /app
+        COPY --from=build /publish/ ./
+        COPY examples/ ./examples/
+        USER $$APP_UID
+        ENTRYPOINT ["dotnet", "MetaQuery.Api.dll"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      MetaQuery__Storage__Provider: InMemory
+      MetaQuery__Storage__FixturePath: /app/examples/graph.fixture.json
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_USE_MOCKS: "false"
+    depends_on:
+      - backend
+    environment:
+      API_GATEWAY: http://backend:8080
+    ports:
+      - "127.0.0.1:8081:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12

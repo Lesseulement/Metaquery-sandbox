@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
-import { queryEndpoint } from '../api/executeQuery';
+import { queryEndpoint } from '../api/config';
 import { initialQuery } from '../store/queryStore';
 import { countQuery, invalidQuery } from './examples';
 

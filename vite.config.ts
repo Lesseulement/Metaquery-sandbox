@@ -22,9 +22,7 @@ export default defineConfig(({ mode }) => {
       },
     ],
     server: {
-      proxy: API_GATEWAY
-        ? { '/api/query/': { target: API_GATEWAY, changeOrigin: true } }
-        : undefined,
+      proxy: API_GATEWAY ? { '/api/': { target: API_GATEWAY, changeOrigin: true } } : undefined,
     },
   };
 });

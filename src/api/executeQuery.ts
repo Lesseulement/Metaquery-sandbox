@@ -1,6 +1,5 @@
+import { queryEndpoint } from './config';
 import { adaptResponse } from './response';
-
-export const queryEndpoint = '/api/query/execute';
 
 export async function executeQuery(query: string, signal: AbortSignal) {
   const timeout = AbortSignal.timeout(15000);
